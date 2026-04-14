@@ -1,0 +1,21 @@
+{
+  "name": "choose-the-teacher",
+  "version": "0.1.0",
+  "description": "Script to choose better teacher for your next trimester",
+  "repository": {
+    "type": "git",
+    "url": "github.com/jokeoa/choose-the-teacher"
+  },
+  "author": "jokeoa",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "build": "node src/build-cache.js",
+    "rebuild": "rm -rf data && node src/build-cache.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

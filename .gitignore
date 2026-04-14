@@ -1,0 +1,4 @@
+/samples
+node_modules/
+data/
+.DS_Store

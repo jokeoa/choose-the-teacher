@@ -8,8 +8,9 @@ const { stdin, stdout } = require('process')
 const { buildCache, isCacheFresh, loadCache } = require('./build-cache')
 const { resolveQuery } = require('./search')
 const { renderResults } = require('./format')
+const { runBatch } = require('./batch')
 
-const ART_PATH = path.resolve(__dirname, '..', 'samples', 'art.js')
+const ART_PATH = path.resolve(__dirname, '..', 'static', 'art')
 
 const loadArt = () => {
   try {
@@ -65,10 +66,33 @@ async function run() {
   }
 }
 
-module.exports = { run }
+function parseArgs(argv) {
+  const args = argv.slice(2)
+  const flagIndex = args.findIndex((a) => a === '--request' || a === '-r')
+  if (flagIndex === -1) {
+    const positional = args.find((a) => !a.startsWith('-'))
+    if (positional && positional.endsWith('.json')) {
+      return { mode: 'batch', requestPath: positional }
+    }
+    return { mode: 'interactive' }
+  }
+  const requestPath = args[flagIndex + 1]
+  if (!requestPath) throw new Error('--request requires a file path')
+  return { mode: 'batch', requestPath }
+}
+
+async function runBatchMode(requestPath) {
+  const cache = await ensureCache()
+  const report = runBatch(cache, requestPath)
+  stdout.write(`${report}\n`)
+}
+
+module.exports = { run, runBatchMode, parseArgs }
 
 if (require.main === module) {
-  run().catch((error) => {
+  const args = parseArgs(process.argv)
+  const task = args.mode === 'batch' ? runBatchMode(args.requestPath) : run()
+  task.catch((error) => {
     process.stderr.write(`Fatal: ${error.message}\n`)
     process.exit(1)
   })

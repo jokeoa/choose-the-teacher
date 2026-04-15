@@ -70,4 +70,44 @@ function resolveQuery(teachers, indexes, rawQuery) {
   return { kind: 'none', results: [], query, group }
 }
 
-module.exports = { resolveQuery, parseQuery, filterByGroup, MAX_RESULTS }
+function normalizeFullName(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[.,]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function findBestTeacherMatch(teachers, rawName) {
+  const norm = normalizeFullName(rawName)
+  if (!norm) return null
+  const tokens = norm.split(' ').filter((t) => t.length > 1)
+  if (tokens.length === 0) return null
+
+  const pickBest = (list) =>
+    list.length === 0 ? null : [...list].sort((a, b) => b.score - a.score)[0]
+
+  const exact = teachers.find((t) => t.nameKey === norm)
+  if (exact) return exact
+
+  const reversed = [...tokens].reverse().join(' ')
+  const rev = teachers.find((t) => t.nameKey === reversed)
+  if (rev) return rev
+
+  const allTokens = teachers.filter((t) =>
+    tokens.every((tok) => t.nameKey.includes(tok)),
+  )
+  if (allTokens.length > 0) return pickBest(allTokens)
+
+  const longest = [...tokens].sort((a, b) => b.length - a.length)[0]
+  const any = teachers.filter((t) => t.nameKey.includes(longest))
+  return pickBest(any)
+}
+
+module.exports = {
+  resolveQuery,
+  parseQuery,
+  filterByGroup,
+  findBestTeacherMatch,
+  MAX_RESULTS,
+}

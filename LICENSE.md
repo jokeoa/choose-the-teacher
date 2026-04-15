@@ -20,5 +20,3 @@ TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
 3. THE SOFTWARE IS PROVIDED "AS IS". If it crashes your production server, 
    it's your problem.
-
-4. 
